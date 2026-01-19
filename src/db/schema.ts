@@ -17,3 +17,17 @@ export const categories = sqliteTable('categories', {
   color: text('color').notNull(),
   icon: text('icon'),
 });
+
+// Tasks table for storing chore information
+export const tasks = sqliteTable('tasks', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+  description: text('description'),
+  status: text('status', { enum: ['todo', 'in_progress', 'done'] }).notNull().default('todo'),
+  dueDate: text('due_date'),
+  categoryId: integer('category_id').notNull().references(() => categories.id),
+  assignedToId: integer('assigned_to_id').references(() => users.id),
+  createdById: integer('created_by_id').notNull().references(() => users.id),
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+  updatedAt: text('updated_at').notNull().default(sql`(datetime('now'))`),
+});

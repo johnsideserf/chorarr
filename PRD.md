@@ -54,11 +54,11 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a developer, I need a tasks table to store chore information.
 
 **Acceptance Criteria:**
-- [ ] Tasks table with fields: id, title, description (nullable), status (todo/in_progress/done), dueDate (nullable), categoryId (foreign key), assignedToId (nullable foreign key to users), createdById (foreign key to users), createdAt, updatedAt
-- [ ] Status defaults to 'todo'
-- [ ] assignedToId nullable allows "unassigned/claimable" tasks
-- [ ] Migration runs successfully
-- [ ] Typecheck passes
+- [x] Tasks table with fields: id, title, description (nullable), status (todo/in_progress/done), dueDate (nullable), categoryId (foreign key), assignedToId (nullable foreign key to users), createdById (foreign key to users), createdAt, updatedAt
+- [x] Status defaults to 'todo'
+- [x] assignedToId nullable allows "unassigned/claimable" tasks
+- [x] Migration runs successfully
+- [x] Typecheck passes
 
 ---
 

@@ -15,6 +15,13 @@
       "when": 1768850034866,
       "tag": "0001_charming_elektra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1768850123415,
+      "tag": "0002_empty_nightmare",
+      "breakpoints": true
     }
   ]
 }

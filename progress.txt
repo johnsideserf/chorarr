@@ -52,3 +52,19 @@
   - Pattern: nullable fields simply omit .notNull()
   - Schema tables follow same structure: id, required fields, optional fields
 ---
+
+## Iteration 4 - US-004: Create database schema for tasks
+- What was implemented:
+  - Tasks table with all required fields: id, title, description, status, dueDate, categoryId, assignedToId, createdById, createdAt, updatedAt
+  - Status field uses text with enum validation and defaults to 'todo'
+  - Foreign key references to categories and users tables
+  - assignedToId is nullable (no .notNull()) allowing unassigned/claimable tasks
+  - Migration generated and applied successfully
+- Files changed:
+  - src/db/schema.ts - Added tasks table definition
+  - drizzle/0002_empty_nightmare.sql - Generated migration file
+- Learnings for future iterations:
+  - Drizzle text enum: `text('status', { enum: ['todo', 'in_progress', 'done'] })`
+  - Foreign keys: `.references(() => tableName.id)`
+  - Nullable FK = no .notNull(), Required FK = .notNull().references(...)
+---
