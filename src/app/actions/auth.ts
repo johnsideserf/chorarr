@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 import { db } from '@/db';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { signOut } from '@/auth';
 
 export type RegisterResult = {
   success: boolean;
@@ -59,4 +60,8 @@ export async function registerUser(formData: FormData): Promise<RegisterResult> 
     console.error('Registration error:', error);
     return { success: false, error: 'Failed to create account' };
   }
+}
+
+export async function logout(): Promise<void> {
+  await signOut({ redirectTo: '/login' });
 }

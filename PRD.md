@@ -107,12 +107,12 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want protected routes and the ability to log out.
 
 **Acceptance Criteria:**
-- [ ] Logout button in header/nav that ends session
-- [ ] Middleware redirects unauthenticated users to /login
-- [ ] /login and /register accessible without auth
-- [ ] All other routes require authentication
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Logout button in header/nav that ends session
+- [x] Middleware redirects unauthenticated users to /login
+- [x] /login and /register accessible without auth
+- [x] All other routes require authentication
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
