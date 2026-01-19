@@ -5,6 +5,7 @@
 - Use Tailwind v4 with @tailwindcss/postcss plugin (not traditional tailwind.config.js)
 - better-sqlite3 is the SQLite driver for Drizzle ORM
 - Database file stored at ./data/chorarr.db per PRD requirements
+- NextAuth.js v5: use `next-auth@beta`, config in src/auth.ts, API route at /api/auth/[...nextauth]
 
 ---
 
@@ -102,4 +103,31 @@
   - bcrypt.hash(password, 10) for password hashing with salt rounds
   - Client components use 'use client' directive
   - Form submission: prevent default, call server action, handle result
+---
+
+## Iteration 7 - US-007: Implement user login
+- What was implemented:
+  - Login page at /login with email/password form
+  - NextAuth.js v5 (beta) with Credentials provider
+  - Auth configuration in src/auth.ts with JWT callbacks
+  - API route handler for NextAuth at /api/auth/[...nextauth]
+  - Session creation on successful login
+  - Redirect to dashboard (/) on success
+  - Error display for invalid credentials
+- Files created:
+  - src/auth.ts - NextAuth configuration with Credentials provider
+  - src/app/api/auth/[...nextauth]/route.ts - API route handlers
+  - src/app/login/page.tsx - Login form page
+  - src/types/next-auth.d.ts - TypeScript declaration for session user ID
+  - .env.local - Environment variables for AUTH_SECRET
+- Files changed:
+  - package.json - Added next-auth@beta dependency
+  - PRD.md - Marked US-007 as complete
+- Learnings for future iterations:
+  - NextAuth.js v5 uses `next-auth@beta` package
+  - Auth config exports: handlers, signIn, signOut, auth
+  - API route uses `export const { GET, POST } = handlers`
+  - Client-side uses `signIn('credentials', { redirect: false })` from 'next-auth/react'
+  - Need AUTH_SECRET and AUTH_TRUST_HOST in .env.local
+  - Use custom `pages: { signIn: '/login' }` to set custom login page
 ---

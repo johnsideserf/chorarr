@@ -92,14 +92,14 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want to log in so I can access my tasks.
 
 **Acceptance Criteria:**
-- [ ] Login page at /login
-- [ ] Form fields: email, password
-- [ ] Uses NextAuth.js with Credentials provider
-- [ ] Creates session on successful login
-- [ ] Redirects to dashboard (/) on success
-- [ ] Shows error for invalid credentials
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Login page at /login
+- [x] Form fields: email, password
+- [x] Uses NextAuth.js with Credentials provider
+- [x] Creates session on successful login
+- [x] Redirects to dashboard (/) on success
+- [x] Shows error for invalid credentials
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
