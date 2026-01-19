@@ -1,0 +1,27 @@
+# Progress Log
+
+## Learnings
+(Patterns discovered during implementation)
+- Use Tailwind v4 with @tailwindcss/postcss plugin (not traditional tailwind.config.js)
+- better-sqlite3 is the SQLite driver for Drizzle ORM
+- Database file stored at ./data/chorarr.db per PRD requirements
+
+---
+
+## Iteration 1 - US-001: Initialize Next.js project with SQLite and Tailwind
+- What was implemented:
+  - Next.js 16.1.3 project with App Router and TypeScript
+  - SQLite configured with Drizzle ORM (better-sqlite3 driver)
+  - Tailwind CSS v4 with @tailwindcss/postcss
+  - Database connection setup in src/db/index.ts
+  - Drizzle config with migration scripts
+- Files created:
+  - src/db/index.ts - Database connection
+  - src/db/schema.ts - Schema placeholder (will be expanded)
+  - drizzle.config.ts - Drizzle Kit configuration
+  - data/ directory - For SQLite database file
+- Learnings for future iterations:
+  - npm run typecheck verifies TypeScript
+  - npm run dev starts the development server
+  - Database scripts: db:generate, db:migrate, db:push, db:studio
+---
