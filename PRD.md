@@ -43,10 +43,10 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a developer, I need a categories table to organize chores by room/area.
 
 **Acceptance Criteria:**
-- [ ] Categories table with fields: id, name, color, icon (optional)
-- [ ] Name is unique
-- [ ] Migration runs successfully
-- [ ] Typecheck passes
+- [x] Categories table with fields: id, name, color, icon (optional)
+- [x] Name is unique
+- [x] Migration runs successfully
+- [x] Typecheck passes
 
 ---
 
