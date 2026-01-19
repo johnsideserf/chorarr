@@ -66,10 +66,10 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want predefined room categories so I don't have to set them up manually.
 
 **Acceptance Criteria:**
-- [ ] Seed script creates categories: Kitchen, Bathroom, Bedroom, Living Room, Garage, Yard, General
-- [ ] Each category has a distinct color
-- [ ] Seed runs without error on fresh database
-- [ ] Typecheck passes
+- [x] Seed script creates categories: Kitchen, Bathroom, Bedroom, Living Room, Garage, Yard, General
+- [x] Each category has a distinct color
+- [x] Seed runs without error on fresh database
+- [x] Typecheck passes
 
 ---
 
