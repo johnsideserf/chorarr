@@ -235,3 +235,72 @@
   - Use `authorized` callback in auth config for route protection
   - Tailwind responsive: grid-cols-1 md:grid-cols-3 for mobile-first stacking
 ---
+
+## Iteration 13 - US-013: Implement drag-and-drop status changes
+- What was implemented:
+  - Drag-and-drop for task cards between Kanban columns
+  - Uses @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities
+  - KanbanBoard wraps columns in DndContext with closestCorners collision detection
+  - KanbanColumn uses useDroppable hook with status as drop id
+  - DraggableTaskCard wraps TaskCard with useDraggable hook
+  - Optimistic UI updates: local state updates immediately, reverts on server error
+  - DragOverlay shows visual feedback with rotated card while dragging
+  - PointerSensor with 8px distance threshold prevents accidental drags
+- Files created:
+  - src/components/DraggableTaskCard.tsx - Draggable wrapper for TaskCard
+- Files changed:
+  - src/components/KanbanBoard.tsx - Added DndContext, DragOverlay, optimistic state
+  - src/components/KanbanColumn.tsx - Added useDroppable hook, visual highlight on hover
+  - package.json - Added @dnd-kit/* dependencies
+- Learnings for future iterations:
+  - @dnd-kit uses DndContext at top level, useDroppable for drop targets, useDraggable for drag sources
+  - CSS.Translate.toString(transform) from @dnd-kit/utilities for transform styles
+  - Use PointerSensor with activationConstraint.distance to prevent click from triggering drag
+  - Optimistic updates: update local state first, call server action, revert state on error
+  - isOver from useDroppable provides visual feedback for valid drop targets
+  - touch-none CSS class prevents mobile touch conflicts with drag
+---
+
+## Iteration 14 - US-014: Build task creation modal
+- What was implemented:
+  - "Add Task" button visible on Kanban board
+  - TaskModal component with form: title (required), description, due date picker, category dropdown, assignee dropdown
+  - getCategories and getUsers server actions for populating dropdowns
+  - Submit creates task via createTask action and closes modal
+  - router.refresh() reloads the page to show new task in "To Do" column
+  - Form resets when modal opens, error handling for validation failures
+- Files created:
+  - src/components/TaskModal.tsx - Task creation modal with form
+- Files changed:
+  - src/app/actions/tasks.ts - Added getCategories, getUsers actions and Category, User types
+  - src/components/KanbanBoard.tsx - Added "Add Task" button, modal state, categories/users props
+  - src/app/page.tsx - Fetches categories and users, passes to KanbanBoard
+  - PRD.md - Marked US-014 as complete
+- Learnings for future iterations:
+  - Fetch dropdown options (categories, users) on server in page.tsx, pass as props to client components
+  - router.refresh() from next/navigation refreshes server components to show new data
+  - Modal patterns: fixed inset-0 z-50 with backdrop and centered content
+  - Reset form state in useEffect when modal opens (isOpen dependency)
+  - Use '' for empty select values, convert with Number() when calling server action
+---
+
+## Iteration 15 - US-015: Build task edit modal
+- What was implemented:
+  - TaskEditModal component with pre-filled form for editing tasks
+  - Modal opens when clicking a TaskCard in any Kanban column
+  - All fields editable: title, description, due date, category, assignee
+  - Save button calls updateTask server action
+  - Delete button with inline confirmation (prevents accidental deletes)
+  - Integrated into KanbanBoard with handleTaskClick, handleTaskUpdated, handleTaskDeleted
+  - router.refresh() after updates to sync server state
+- Files created:
+  - src/components/TaskEditModal.tsx - Edit modal component
+- Files changed:
+  - src/components/KanbanBoard.tsx - Added edit modal state, click handlers, TaskEditModal integration
+  - PRD.md - Marked US-015 as complete
+- Learnings for future iterations:
+  - Reuse modal pattern from TaskModal with separate component for clarity
+  - Delete confirmation can be inline (showDeleteConfirm state) rather than separate dialog
+  - Form IDs should be unique across modals (edit-title vs title) to avoid conflicts
+  - Remove unused props when handling internally (removed onTaskClick from KanbanBoardProps)
+---

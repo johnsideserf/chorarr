@@ -7,21 +7,23 @@ import { TaskWithRelations, updateTask, Category, User } from '@/app/actions/tas
 import KanbanColumn from './KanbanColumn';
 import TaskCard from './TaskCard';
 import TaskModal from './TaskModal';
+import TaskEditModal from './TaskEditModal';
 
 type KanbanBoardProps = {
   tasks: TaskWithRelations[];
   categories: Category[];
   users: User[];
-  onTaskClick?: (task: TaskWithRelations) => void;
 };
 
 type TaskStatus = 'todo' | 'in_progress' | 'done';
 
-export default function KanbanBoard({ tasks: initialTasks, categories, users, onTaskClick }: KanbanBoardProps) {
+export default function KanbanBoard({ tasks: initialTasks, categories, users }: KanbanBoardProps) {
   const router = useRouter();
   // Local state for optimistic updates
   const [tasks, setTasks] = useState<TaskWithRelations[]>(initialTasks);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<TaskWithRelations | null>(null);
   const [activeTask, setActiveTask] = useState<TaskWithRelations | null>(null);
 
   // Configure sensors to prevent accidental drags on clicks
@@ -85,6 +87,21 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, on
     router.refresh();
   };
 
+  const handleTaskClick = (task: TaskWithRelations) => {
+    setEditingTask(task);
+    setIsEditModalOpen(true);
+  };
+
+  const handleTaskUpdated = () => {
+    // Refresh the page to get the updated task from the server
+    router.refresh();
+  };
+
+  const handleTaskDeleted = () => {
+    // Refresh the page to remove the deleted task
+    router.refresh();
+  };
+
   return (
     <>
       {/* Add Task Button */}
@@ -120,19 +137,19 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, on
             title="To Do"
             status="todo"
             tasks={todoTasks}
-            onTaskClick={onTaskClick}
+            onTaskClick={handleTaskClick}
           />
           <KanbanColumn
             title="In Progress"
             status="in_progress"
             tasks={inProgressTasks}
-            onTaskClick={onTaskClick}
+            onTaskClick={handleTaskClick}
           />
           <KanbanColumn
             title="Done"
             status="done"
             tasks={doneTasks}
-            onTaskClick={onTaskClick}
+            onTaskClick={handleTaskClick}
           />
         </div>
 
@@ -151,6 +168,20 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, on
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onTaskCreated={handleTaskCreated}
+        categories={categories}
+        users={users}
+      />
+
+      {/* Task Edit Modal */}
+      <TaskEditModal
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setEditingTask(null);
+        }}
+        onTaskUpdated={handleTaskUpdated}
+        onTaskDeleted={handleTaskDeleted}
+        task={editingTask}
         categories={categories}
         users={users}
       />

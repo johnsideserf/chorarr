@@ -194,13 +194,13 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want to edit or delete existing tasks.
 
 **Acceptance Criteria:**
-- [ ] Clicking a TaskCard opens edit modal
-- [ ] Modal pre-filled with current task data
-- [ ] Can edit all fields: title, description, due date, category, assignee
-- [ ] Save button updates task
-- [ ] Delete button (with confirmation) removes task
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Clicking a TaskCard opens edit modal
+- [x] Modal pre-filled with current task data
+- [x] Can edit all fields: title, description, due date, category, assignee
+- [x] Save button updates task
+- [x] Delete button (with confirmation) removes task
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
