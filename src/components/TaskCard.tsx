@@ -5,6 +5,8 @@ import { TaskWithRelations } from '@/app/actions/tasks';
 type TaskCardProps = {
   task: TaskWithRelations;
   onClick?: () => void;
+  currentUserName?: string;
+  onClaim?: (taskId: number) => void;
 };
 
 // Helper to check if task is overdue (past due date and not done)
@@ -43,8 +45,16 @@ function formatDueDate(dateString: string): string {
   });
 }
 
-export default function TaskCard({ task, onClick }: TaskCardProps) {
+export default function TaskCard({ task, onClick, currentUserName, onClaim }: TaskCardProps) {
   const overdue = isOverdue(task);
+  const isUnassigned = !task.assignee;
+
+  const handleClaim = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent triggering onClick (edit modal)
+    if (onClaim) {
+      onClaim(task.id);
+    }
+  };
 
   return (
     <div
@@ -71,11 +81,18 @@ export default function TaskCard({ task, onClick }: TaskCardProps) {
         </span>
       </div>
 
-      {/* Footer: Assignee and Due Date */}
+      {/* Footer: Assignee/Claim and Due Date */}
       <div className="flex items-center justify-between text-xs text-zinc-500">
-        <span>
-          {task.assignee ? task.assignee.name : 'Unassigned'}
-        </span>
+        {isUnassigned && onClaim ? (
+          <button
+            onClick={handleClaim}
+            className="px-2 py-1 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded font-medium transition-colors"
+          >
+            Claim
+          </button>
+        ) : (
+          <span>{task.assignee?.name || currentUserName || 'Unassigned'}</span>
+        )}
         {task.dueDate && (
           <span className={overdue ? 'text-red-600 font-medium' : ''}>
             {formatDueDate(task.dueDate)}

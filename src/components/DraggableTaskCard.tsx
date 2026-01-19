@@ -8,9 +8,11 @@ import TaskCard from './TaskCard';
 type DraggableTaskCardProps = {
   task: TaskWithRelations;
   onClick?: () => void;
+  currentUserName?: string;
+  onClaim?: (taskId: number) => void;
 };
 
-export default function DraggableTaskCard({ task, onClick }: DraggableTaskCardProps) {
+export default function DraggableTaskCard({ task, onClick, currentUserName, onClaim }: DraggableTaskCardProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
   });
@@ -29,7 +31,7 @@ export default function DraggableTaskCard({ task, onClick }: DraggableTaskCardPr
       {...attributes}
       className={`touch-none ${isDragging ? 'opacity-50' : ''}`}
     >
-      <TaskCard task={task} onClick={onClick} />
+      <TaskCard task={task} onClick={onClick} currentUserName={currentUserName} onClaim={onClaim} />
     </div>
   );
 }

@@ -304,3 +304,27 @@
   - Form IDs should be unique across modals (edit-title vs title) to avoid conflicts
   - Remove unused props when handling internally (removed onTaskClick from KanbanBoardProps)
 ---
+
+## Iteration 16 - US-016: Implement task claiming
+- What was implemented:
+  - claimTask server action: validates task exists and is unassigned, assigns to current user
+  - TaskCard now shows "Claim" button for unassigned tasks with onClaim callback
+  - Button has e.stopPropagation() to prevent triggering edit modal on click
+  - Optimistic UI update: task shows current user's name immediately after claiming
+  - Revert on server error: if claim fails, reverts to unassigned state
+  - Props passed through: KanbanBoard → KanbanColumn → DraggableTaskCard → TaskCard
+  - Current user info (id, name) passed from page.tsx via auth() session
+- Files changed:
+  - src/app/actions/tasks.ts - Added claimTask server action
+  - src/components/TaskCard.tsx - Added onClaim prop and Claim button
+  - src/components/DraggableTaskCard.tsx - Pass through currentUserName and onClaim props
+  - src/components/KanbanColumn.tsx - Pass through currentUserName and onClaim props
+  - src/components/KanbanBoard.tsx - Added currentUser prop, handleClaim with optimistic updates
+  - src/app/page.tsx - Get current user from auth session and pass to KanbanBoard
+  - PRD.md - Marked US-016 as complete
+- Learnings for future iterations:
+  - Use e.stopPropagation() to prevent event bubbling when nesting clickable elements
+  - Optimistic updates pattern: update local state, call server, revert on error
+  - Pass current user info from server page to client components when needed for client-side logic
+  - For actions that only affect current user (claim), create dedicated server action rather than using generic updateTask
+---

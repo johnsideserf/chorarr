@@ -208,11 +208,11 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want to claim unassigned tasks for myself.
 
 **Acceptance Criteria:**
-- [ ] Unassigned TaskCards show "Claim" button
-- [ ] Clicking "Claim" assigns task to current user
-- [ ] Button updates to show current user's name after claiming
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Unassigned TaskCards show "Claim" button
+- [x] Clicking "Claim" assigns task to current user
+- [x] Button updates to show current user's name after claiming
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

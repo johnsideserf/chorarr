@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DndContext, DragOverlay, DragStartEvent, DragEndEvent, closestCorners, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { TaskWithRelations, updateTask, Category, User } from '@/app/actions/tasks';
+import { TaskWithRelations, updateTask, claimTask, Category, User } from '@/app/actions/tasks';
 import KanbanColumn from './KanbanColumn';
 import TaskCard from './TaskCard';
 import TaskModal from './TaskModal';
@@ -13,11 +13,12 @@ type KanbanBoardProps = {
   tasks: TaskWithRelations[];
   categories: Category[];
   users: User[];
+  currentUser: { id: number; name: string };
 };
 
 type TaskStatus = 'todo' | 'in_progress' | 'done';
 
-export default function KanbanBoard({ tasks: initialTasks, categories, users }: KanbanBoardProps) {
+export default function KanbanBoard({ tasks: initialTasks, categories, users, currentUser }: KanbanBoardProps) {
   const router = useRouter();
   // Local state for optimistic updates
   const [tasks, setTasks] = useState<TaskWithRelations[]>(initialTasks);
@@ -102,6 +103,36 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users }: 
     router.refresh();
   };
 
+  const handleClaim = async (taskId: number) => {
+    // Optimistic update: update local state immediately
+    setTasks((prevTasks) =>
+      prevTasks.map((t) =>
+        t.id === taskId
+          ? {
+              ...t,
+              assignedToId: currentUser.id,
+              assignee: { id: currentUser.id, name: currentUser.name, email: '' },
+            }
+          : t
+      )
+    );
+
+    // Server update
+    const result = await claimTask(taskId);
+
+    // Revert on failure
+    if (!result.success) {
+      setTasks((prevTasks) =>
+        prevTasks.map((t) =>
+          t.id === taskId
+            ? { ...t, assignedToId: null, assignee: null }
+            : t
+        )
+      );
+      console.error('Failed to claim task:', result.error);
+    }
+  };
+
   return (
     <>
       {/* Add Task Button */}
@@ -138,18 +169,24 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users }: 
             status="todo"
             tasks={todoTasks}
             onTaskClick={handleTaskClick}
+            currentUserName={currentUser.name}
+            onClaim={handleClaim}
           />
           <KanbanColumn
             title="In Progress"
             status="in_progress"
             tasks={inProgressTasks}
             onTaskClick={handleTaskClick}
+            currentUserName={currentUser.name}
+            onClaim={handleClaim}
           />
           <KanbanColumn
             title="Done"
             status="done"
             tasks={doneTasks}
             onTaskClick={handleTaskClick}
+            currentUserName={currentUser.name}
+            onClaim={handleClaim}
           />
         </div>
 

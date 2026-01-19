@@ -453,6 +453,43 @@ export async function getCategories(): Promise<CategoriesResult> {
   }
 }
 
+// Claim a task (assign to current user)
+export async function claimTask(taskId: number): Promise<TaskResult> {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return { success: false, error: 'Unauthorized' };
+  }
+
+  if (!taskId) {
+    return { success: false, error: 'Task ID is required' };
+  }
+
+  // Check if task exists and is unassigned
+  const existingTask = db.select().from(tasks).where(eq(tasks.id, taskId)).get();
+  if (!existingTask) {
+    return { success: false, error: 'Task not found' };
+  }
+
+  if (existingTask.assignedToId !== null) {
+    return { success: false, error: 'Task is already assigned' };
+  }
+
+  try {
+    db.update(tasks)
+      .set({
+        assignedToId: userId,
+        updatedAt: sql`(datetime('now'))`,
+      })
+      .where(eq(tasks.id, taskId))
+      .run();
+
+    return { success: true, taskId };
+  } catch (error) {
+    console.error('Claim task error:', error);
+    return { success: false, error: 'Failed to claim task' };
+  }
+}
+
 // Get all users (for assignee dropdown)
 export async function getUsers(): Promise<UsersResult> {
   const userId = await getAuthenticatedUserId();

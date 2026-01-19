@@ -9,6 +9,8 @@ type KanbanColumnProps = {
   status: 'todo' | 'in_progress' | 'done';
   tasks: TaskWithRelations[];
   onTaskClick?: (task: TaskWithRelations) => void;
+  currentUserName?: string;
+  onClaim?: (taskId: number) => void;
 };
 
 // Status colors for column headers
@@ -18,7 +20,7 @@ const statusColors: Record<string, { bg: string; text: string; border: string }>
   done: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300' },
 };
 
-export default function KanbanColumn({ title, status, tasks, onTaskClick }: KanbanColumnProps) {
+export default function KanbanColumn({ title, status, tasks, onTaskClick, currentUserName, onClaim }: KanbanColumnProps) {
   const colors = statusColors[status] || statusColors.todo;
 
   const { setNodeRef, isOver } = useDroppable({
@@ -49,6 +51,8 @@ export default function KanbanColumn({ title, status, tasks, onTaskClick }: Kanb
             key={task.id}
             task={task}
             onClick={() => onTaskClick?.(task)}
+            currentUserName={currentUserName}
+            onClaim={onClaim}
           />
         ))}
       </div>
