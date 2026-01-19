@@ -1,7 +1,8 @@
 'use client';
 
+import { useDroppable } from '@dnd-kit/core';
 import { TaskWithRelations } from '@/app/actions/tasks';
-import TaskCard from './TaskCard';
+import DraggableTaskCard from './DraggableTaskCard';
 
 type KanbanColumnProps = {
   title: string;
@@ -20,6 +21,10 @@ const statusColors: Record<string, { bg: string; text: string; border: string }>
 export default function KanbanColumn({ title, status, tasks, onTaskClick }: KanbanColumnProps) {
   const colors = statusColors[status] || statusColors.todo;
 
+  const { setNodeRef, isOver } = useDroppable({
+    id: status,
+  });
+
   return (
     <div className="flex flex-col bg-zinc-100 rounded-lg min-h-[400px] md:min-h-[500px]">
       {/* Column header */}
@@ -32,10 +37,15 @@ export default function KanbanColumn({ title, status, tasks, onTaskClick }: Kanb
         </div>
       </div>
 
-      {/* Column content - scrollable */}
-      <div className="flex-1 p-3 overflow-y-auto space-y-3">
+      {/* Column content - scrollable and droppable */}
+      <div
+        ref={setNodeRef}
+        className={`flex-1 p-3 overflow-y-auto space-y-3 transition-colors ${
+          isOver ? 'bg-zinc-200' : ''
+        }`}
+      >
         {tasks.map((task) => (
-          <TaskCard
+          <DraggableTaskCard
             key={task.id}
             task={task}
             onClick={() => onTaskClick?.(task)}

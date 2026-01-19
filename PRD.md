@@ -169,11 +169,11 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want to drag tasks between columns to change their status.
 
 **Acceptance Criteria:**
-- [ ] Can drag TaskCard from one column to another
-- [ ] Dropping in a column updates task status via server action
-- [ ] UI updates optimistically
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Can drag TaskCard from one column to another
+- [x] Dropping in a column updates task status via server action
+- [x] UI updates optimistically
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
