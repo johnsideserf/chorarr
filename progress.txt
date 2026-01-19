@@ -328,3 +328,53 @@
   - Pass current user info from server page to client components when needed for client-side logic
   - For actions that only affect current user (claim), create dedicated server action rather than using generic updateTask
 ---
+
+## Iteration 17 - US-017: Add "My Tasks" view toggle
+- What was implemented:
+  - Toggle/tabs UI in board header: "All Tasks" | "My Tasks"
+  - View filtering logic: "My Tasks" shows only tasks where assignedToId === currentUser.id
+  - URL query param persistence: ?view=my for My Tasks, no param for All Tasks (default)
+  - Responsive layout: buttons stack on mobile, inline on desktop (flex-col sm:flex-row)
+  - Uses useSearchParams and router.push for URL state management
+- Files changed:
+  - src/app/page.tsx - Added searchParams prop handling, passes view to KanbanBoard
+  - src/components/KanbanBoard.tsx - Added view prop, toggle UI, filtering with useMemo, handleViewChange
+  - PRD.md - Marked US-017 as complete
+- Learnings for future iterations:
+  - Next.js 16 searchParams is a Promise, must be awaited: `const params = await searchParams`
+  - URL state pattern: use URLSearchParams to build/modify query strings, router.push to navigate
+  - useMemo for derived state (filtered tasks) to avoid unnecessary recalculations
+  - Validate query params on server: `params.view === 'my' ? 'my' : 'all'` ensures type safety
+---
+
+## Iteration 18 - US-018: Add category filter
+- What was implemented:
+  - Category filter dropdown in board header next to view toggle
+  - Options: "All Categories" + dynamically populated category names
+  - Filter persists in URL query param (?category=id)
+  - Works in combination with "My Tasks" toggle (both filters apply together)
+  - Responsive layout: dropdown and toggle stack vertically on mobile
+- Files changed:
+  - src/components/KanbanBoard.tsx - Added categoryFilter prop, handleCategoryChange handler, category dropdown UI
+  - src/app/page.tsx - Added category param to SearchParams type, parse and pass categoryFilter to KanbanBoard
+  - PRD.md - Marked US-018 as complete
+- Learnings for future iterations:
+  - Multiple filters can be combined in useMemo with sequential filtering
+  - URL params pattern extends naturally: add to SearchParams type, parse in page, pass as prop
+  - select element with value={filter ?? ''} handles null state gracefully
+  - parseInt with null fallback: `params.category ? parseInt(params.category, 10) : null`
+---
+
+## Iteration 19 - US-019: Add app header and navigation
+- What was implemented:
+  - Task already completed during US-008 iteration
+  - Header component already exists at src/components/Header.tsx with all required functionality
+  - Shows app name "Chorarr", current user's name, logout button
+  - Responsive design using sm: breakpoints for mobile-friendly sizing
+  - Verified typecheck passes
+- Files changed:
+  - PRD.md - Marked US-019 as complete (no code changes needed)
+- Learnings for future iterations:
+  - Some tasks may have been completed as part of earlier work (US-008 created Header.tsx)
+  - Always verify existing code against acceptance criteria before implementing
+---

@@ -247,12 +247,12 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want a consistent header showing who I'm logged in as.
 
 **Acceptance Criteria:**
-- [ ] Header shows app name "Chorarr"
-- [ ] Shows current user's name
-- [ ] Logout button in header
-- [ ] Responsive on mobile
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Header shows app name "Chorarr"
+- [x] Shows current user's name
+- [x] Logout button in header
+- [x] Responsive on mobile
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
