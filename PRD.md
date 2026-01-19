@@ -77,14 +77,14 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a visitor, I want to create an account so I can access the task board.
 
 **Acceptance Criteria:**
-- [ ] Registration page at /register
-- [ ] Form fields: name, email, password, confirm password
-- [ ] Password hashed with bcrypt before storage
-- [ ] Validation: email format, password minimum 8 characters, passwords match
-- [ ] Redirects to login on success
-- [ ] Shows error messages for validation failures
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Registration page at /register
+- [x] Form fields: name, email, password, confirm password
+- [x] Password hashed with bcrypt before storage
+- [x] Validation: email format, password minimum 8 characters, passwords match
+- [x] Redirects to login on success
+- [x] Shows error messages for validation failures
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

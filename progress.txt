@@ -68,3 +68,38 @@
   - Foreign keys: `.references(() => tableName.id)`
   - Nullable FK = no .notNull(), Required FK = .notNull().references(...)
 ---
+
+## Iteration 5 - US-005: Seed default categories
+- What was implemented:
+  - Seed script at src/db/seed.ts creates 7 default categories
+  - Categories: Kitchen (red), Bathroom (blue), Bedroom (purple), Living Room (green), Garage (orange), Yard (lime), General (gray)
+  - Script is idempotent - handles existing categories gracefully (skips if unique constraint fails)
+  - Added npm script: `npm run db:seed`
+- Files changed:
+  - src/db/seed.ts - New seed script
+  - package.json - Added db:seed script
+- Learnings for future iterations:
+  - Use `npx tsx` to run TypeScript files directly
+  - Drizzle insert: `db.insert(table).values(data).run()` for synchronous SQLite
+  - Handle UNIQUE constraint errors for idempotent seeding
+---
+
+## Iteration 6 - US-006: Implement user registration
+- What was implemented:
+  - Registration page at /register with client-side form
+  - Server action for user registration with bcrypt password hashing
+  - Form validation: email format, password min 8 chars, passwords match
+  - Error display for validation failures
+  - Redirect to /login on success
+- Files created:
+  - src/app/register/page.tsx - Registration form page
+  - src/app/actions/auth.ts - Server action for registration
+- Files changed:
+  - package.json - Added bcrypt and @types/bcrypt dependencies
+- Learnings for future iterations:
+  - Server actions use 'use server' directive at top of file
+  - Use @/ alias for imports (e.g., @/db, @/app/actions/auth)
+  - bcrypt.hash(password, 10) for password hashing with salt rounds
+  - Client components use 'use client' directive
+  - Form submission: prevent default, call server action, handle result
+---
