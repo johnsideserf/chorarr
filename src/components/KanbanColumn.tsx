@@ -1,0 +1,47 @@
+'use client';
+
+import { TaskWithRelations } from '@/app/actions/tasks';
+import TaskCard from './TaskCard';
+
+type KanbanColumnProps = {
+  title: string;
+  status: 'todo' | 'in_progress' | 'done';
+  tasks: TaskWithRelations[];
+  onTaskClick?: (task: TaskWithRelations) => void;
+};
+
+// Status colors for column headers
+const statusColors: Record<string, { bg: string; text: string; border: string }> = {
+  todo: { bg: 'bg-zinc-100', text: 'text-zinc-700', border: 'border-zinc-300' },
+  in_progress: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300' },
+  done: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300' },
+};
+
+export default function KanbanColumn({ title, status, tasks, onTaskClick }: KanbanColumnProps) {
+  const colors = statusColors[status] || statusColors.todo;
+
+  return (
+    <div className="flex flex-col bg-zinc-100 rounded-lg min-h-[400px] md:min-h-[500px]">
+      {/* Column header */}
+      <div className={`px-4 py-3 rounded-t-lg border-b-2 ${colors.bg} ${colors.border}`}>
+        <div className="flex items-center justify-between">
+          <h3 className={`font-semibold ${colors.text}`}>{title}</h3>
+          <span className={`text-sm ${colors.text} bg-white/50 px-2 py-0.5 rounded-full`}>
+            {tasks.length}
+          </span>
+        </div>
+      </div>
+
+      {/* Column content - scrollable */}
+      <div className="flex-1 p-3 overflow-y-auto space-y-3">
+        {tasks.map((task) => (
+          <TaskCard
+            key={task.id}
+            task={task}
+            onClick={() => onTaskClick?.(task)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

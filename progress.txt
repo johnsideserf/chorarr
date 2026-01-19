@@ -6,6 +6,7 @@
 - better-sqlite3 is the SQLite driver for Drizzle ORM
 - Database file stored at ./data/chorarr.db per PRD requirements
 - NextAuth.js v5: use `next-auth@beta`, config in src/auth.ts, API route at /api/auth/[...nextauth]
+- CRITICAL: NextAuth middleware MUST NOT import db (SQLite/better-sqlite3 doesn't work in Edge runtime). Use auth.config.ts pattern.
 
 ---
 
@@ -172,4 +173,65 @@
   - db.update().set().where().run() for updates
   - db.delete().where().run() for deletes
   - Use sql`(datetime('now'))` for updatedAt timestamp on updates
+---
+
+## Iteration 10 - US-010: Create task list server actions
+- What was implemented:
+  - getTasks action: returns all tasks with category and assignee info
+  - getMyTasks action: returns tasks assigned to current user
+  - getUnassignedTasks action: returns tasks with no assignee (claimable)
+  - All actions sorted by dueDate (nulls last), then createdAt
+  - TaskWithRelations type for tasks with joined category/user data
+  - Helper function transformTaskResults to map raw DB results
+- Files changed:
+  - src/app/actions/tasks.ts - Added task list actions and types
+- Learnings for future iterations:
+  - Drizzle joins with aliases: use `sql` template for raw SQL joins when needing multiple refs to same table
+  - Sort nulls last with: `sql\`CASE WHEN column IS NULL THEN 1 ELSE 0 END\``
+  - isNull() from drizzle-orm for WHERE column IS NULL
+  - Use asc() and desc() from drizzle-orm for ordering
+---
+
+## Iteration 11 - US-011: Build task card component
+- What was implemented:
+  - TaskCard component displays title, category badge (with color), assignee name or "Unassigned", due date
+  - Visual indicator for overdue tasks: red border and light red background
+  - onClick prop for future edit modal integration
+  - Helper functions: isOverdue() to check task overdue status, formatDueDate() for human-readable dates
+  - Smart date formatting: "Today", "Tomorrow", or "MMM d" for other dates
+- Files created:
+  - src/components/TaskCard.tsx - Task card UI component
+- Files changed:
+  - PRD.md - Marked US-011 as complete
+- Learnings for future iterations:
+  - TaskWithRelations type from tasks.ts contains all task data with category and assignee
+  - Use Tailwind inline styles with `style={{ backgroundColor: color }}` for dynamic colors
+  - Category colors stored in DB, use with 20% opacity for badge backgrounds: `${color}20`
+  - line-clamp-2 utility for truncating text to 2 lines
+---
+
+## Iteration 12 - US-012: Build Kanban board layout
+- What was implemented:
+  - KanbanBoard component with three columns (To Do, In Progress, Done)
+  - KanbanColumn component displays TaskCards by status
+  - Columns are scrollable with overflow-y-auto
+  - Responsive layout: grid-cols-1 on mobile, grid-cols-3 on md+
+  - Integrated board into home page with getTasks() data fetching
+  - Fixed critical Edge runtime bug: middleware was importing db via auth.ts
+- Files created:
+  - src/components/KanbanBoard.tsx - Main board with 3 columns
+  - src/components/KanbanColumn.tsx - Individual column component
+  - src/auth.config.ts - Auth config without db imports (for Edge runtime)
+  - src/db/test-data.ts - Test data seeding script
+- Files changed:
+  - src/app/page.tsx - Integrated KanbanBoard with task fetching
+  - src/auth.ts - Now uses authConfig from auth.config.ts
+  - src/middleware.ts - Uses auth.config.ts to avoid db imports in Edge runtime
+  - PRD.md - Marked US-012 as complete
+- Learnings for future iterations:
+  - Edge runtime cannot use native modules like better-sqlite3
+  - Split auth config: auth.config.ts (Edge-safe) + auth.ts (Node.js with db)
+  - Middleware must use `export default auth` from NextAuth with Edge-safe config
+  - Use `authorized` callback in auth config for route protection
+  - Tailwind responsive: grid-cols-1 md:grid-cols-3 for mobile-first stacking
 ---

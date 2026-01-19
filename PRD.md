@@ -156,12 +156,12 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want to see tasks organized in columns by status.
 
 **Acceptance Criteria:**
-- [ ] Three columns: "To Do", "In Progress", "Done"
-- [ ] Each column displays TaskCards for tasks with matching status
-- [ ] Columns are scrollable if content overflows
-- [ ] Responsive: columns stack on mobile
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Three columns: "To Do", "In Progress", "Done"
+- [x] Each column displays TaskCards for tasks with matching status
+- [x] Columns are scrollable if content overflows
+- [x] Responsive: columns stack on mobile
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

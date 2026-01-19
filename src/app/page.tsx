@@ -1,12 +1,16 @@
 import Header from "@/components/Header";
+import KanbanBoard from "@/components/KanbanBoard";
+import { getTasks } from "@/app/actions/tasks";
 
-export default function Home() {
+export default async function Home() {
+  const result = await getTasks();
+  const tasks = result.success ? result.tasks ?? [] : [];
+
   return (
     <div className="min-h-screen bg-zinc-50">
       <Header />
-      <main className="p-6">
-        <h2 className="text-2xl font-semibold text-zinc-900 mb-4">Dashboard</h2>
-        <p className="text-zinc-600">Welcome to Chorarr! Your task board will appear here.</p>
+      <main className="p-4 md:p-6">
+        <KanbanBoard tasks={tasks} />
       </main>
     </div>
   );
