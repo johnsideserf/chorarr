@@ -131,3 +131,45 @@
   - Need AUTH_SECRET and AUTH_TRUST_HOST in .env.local
   - Use custom `pages: { signIn: '/login' }` to set custom login page
 ---
+
+## Iteration 8 - US-008: Implement logout and auth protection
+- What was implemented:
+  - Middleware at src/middleware.ts for authentication protection
+  - Public routes (/login, /register) accessible without auth
+  - All other routes redirect to /login if unauthenticated
+  - Logout server action using NextAuth signOut with redirect
+  - Header component with logout button and user name display
+  - SessionProvider wrapper (Providers.tsx) for next-auth/react hooks
+  - Updated home page to show dashboard with Header
+- Files created:
+  - src/middleware.ts - Auth protection middleware
+  - src/components/Header.tsx - App header with logout
+  - src/components/Providers.tsx - SessionProvider wrapper
+- Files changed:
+  - src/app/actions/auth.ts - Added logout function
+  - src/app/layout.tsx - Wrapped with Providers, updated metadata
+  - src/app/page.tsx - Added Header, simplified to dashboard placeholder
+- Learnings for future iterations:
+  - NextAuth v5 middleware: `export default auth((req) => ...)` wraps the auth function
+  - Middleware matcher excludes api routes, static files, images
+  - signOut({ redirectTo: '/login' }) handles session cleanup and redirect
+  - SessionProvider must wrap any component using useSession()
+  - Next.js 16 shows deprecation warning for middleware (use "proxy" convention), but middleware still works
+---
+
+## Iteration 9 - US-009: Create task server actions
+- What was implemented:
+  - createTask action: accepts title, description, dueDate, categoryId, assignedToId (optional)
+  - updateTask action: accepts taskId and partial fields to update
+  - deleteTask action: accepts taskId and deletes task
+  - All actions verify user authentication via auth() from NextAuth
+  - Typed inputs and results for all actions
+- Files created:
+  - src/app/actions/tasks.ts - Task CRUD server actions
+- Learnings for future iterations:
+  - Use auth() from @/auth to get session in server actions
+  - db.insert().run() returns { lastInsertRowid } for getting new record ID
+  - db.update().set().where().run() for updates
+  - db.delete().where().run() for deletes
+  - Use sql`(datetime('now'))` for updatedAt timestamp on updates
+---

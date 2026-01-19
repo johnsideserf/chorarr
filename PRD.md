@@ -120,11 +120,11 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a developer, I need server actions to create, update, and delete tasks.
 
 **Acceptance Criteria:**
-- [ ] `createTask` action: accepts title, description, dueDate, categoryId, assignedToId (optional)
-- [ ] `updateTask` action: accepts taskId and fields to update (title, description, status, dueDate, categoryId, assignedToId)
-- [ ] `deleteTask` action: accepts taskId, deletes task
-- [ ] All actions verify user is authenticated
-- [ ] Typecheck passes
+- [x] `createTask` action: accepts title, description, dueDate, categoryId, assignedToId (optional)
+- [x] `updateTask` action: accepts taskId and fields to update (title, description, status, dueDate, categoryId, assignedToId)
+- [x] `deleteTask` action: accepts taskId, deletes task
+- [x] All actions verify user is authenticated
+- [x] Typecheck passes
 
 ---
 
