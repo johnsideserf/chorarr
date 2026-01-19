@@ -15,11 +15,12 @@ type KanbanBoardProps = {
   users: User[];
   currentUser: { id: number; name: string };
   view: 'all' | 'my';
+  categoryFilter: number | null;
 };
 
 type TaskStatus = 'todo' | 'in_progress' | 'done';
 
-export default function KanbanBoard({ tasks: initialTasks, categories, users, currentUser, view }: KanbanBoardProps) {
+export default function KanbanBoard({ tasks: initialTasks, categories, users, currentUser, view, categoryFilter }: KanbanBoardProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Local state for optimistic updates
@@ -38,13 +39,22 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
     })
   );
 
-  // Filter tasks based on view
+  // Filter tasks based on view and category
   const filteredTasks = useMemo(() => {
+    let result = tasks;
+
+    // Filter by view
     if (view === 'my') {
-      return tasks.filter((task) => task.assignedToId === currentUser.id);
+      result = result.filter((task) => task.assignedToId === currentUser.id);
     }
-    return tasks;
-  }, [tasks, view, currentUser.id]);
+
+    // Filter by category
+    if (categoryFilter !== null) {
+      result = result.filter((task) => task.categoryId === categoryFilter);
+    }
+
+    return result;
+  }, [tasks, view, currentUser.id, categoryFilter]);
 
   // Group filtered tasks by status
   const todoTasks = filteredTasks.filter((task) => task.status === 'todo');
@@ -58,6 +68,18 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
       params.delete('view');
     } else {
       params.set('view', newView);
+    }
+    const queryString = params.toString();
+    router.push(queryString ? `/?${queryString}` : '/');
+  };
+
+  // Handle category filter change
+  const handleCategoryChange = (categoryId: number | null) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (categoryId === null) {
+      params.delete('category');
+    } else {
+      params.set('category', categoryId.toString());
     }
     const queryString = params.toString();
     router.push(queryString ? `/?${queryString}` : '/');
@@ -178,28 +200,46 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
           Add Task
         </button>
 
-        {/* View Toggle */}
-        <div className="inline-flex rounded-md border border-zinc-300 bg-white">
-          <button
-            onClick={() => handleViewChange('all')}
-            className={`px-4 py-2 text-sm font-medium rounded-l-md transition-colors ${
-              view === 'all'
-                ? 'bg-zinc-900 text-white'
-                : 'text-zinc-600 hover:bg-zinc-50'
-            }`}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Category Filter */}
+          <select
+            value={categoryFilter ?? ''}
+            onChange={(e) =>
+              handleCategoryChange(e.target.value ? Number(e.target.value) : null)
+            }
+            className="px-3 py-2 text-sm font-medium border border-zinc-300 rounded-md bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           >
-            All Tasks
-          </button>
-          <button
-            onClick={() => handleViewChange('my')}
-            className={`px-4 py-2 text-sm font-medium rounded-r-md border-l border-zinc-300 transition-colors ${
-              view === 'my'
-                ? 'bg-zinc-900 text-white'
-                : 'text-zinc-600 hover:bg-zinc-50'
-            }`}
-          >
-            My Tasks
-          </button>
+            <option value="">All Categories</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+
+          {/* View Toggle */}
+          <div className="inline-flex rounded-md border border-zinc-300 bg-white">
+            <button
+              onClick={() => handleViewChange('all')}
+              className={`px-4 py-2 text-sm font-medium rounded-l-md transition-colors ${
+                view === 'all'
+                  ? 'bg-zinc-900 text-white'
+                  : 'text-zinc-600 hover:bg-zinc-50'
+              }`}
+            >
+              All Tasks
+            </button>
+            <button
+              onClick={() => handleViewChange('my')}
+              className={`px-4 py-2 text-sm font-medium rounded-r-md border-l border-zinc-300 transition-colors ${
+                view === 'my'
+                  ? 'bg-zinc-900 text-white'
+                  : 'text-zinc-600 hover:bg-zinc-50'
+              }`}
+            >
+              My Tasks
+            </button>
+          </div>
         </div>
       </div>
 

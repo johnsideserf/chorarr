@@ -233,13 +233,13 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want to filter tasks by room/category.
 
 **Acceptance Criteria:**
-- [ ] Category filter dropdown in board header
-- [ ] Options: "All Categories" + each category name
-- [ ] Selecting category shows only matching tasks
-- [ ] Filter persists in URL query param
-- [ ] Works in combination with "My Tasks" toggle
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Category filter dropdown in board header
+- [x] Options: "All Categories" + each category name
+- [x] Selecting category shows only matching tasks
+- [x] Filter persists in URL query param
+- [x] Works in combination with "My Tasks" toggle
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

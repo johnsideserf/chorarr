@@ -3,12 +3,13 @@ import KanbanBoard from "@/components/KanbanBoard";
 import { getTasks, getCategories, getUsers } from "@/app/actions/tasks";
 import { auth } from "@/auth";
 
-type SearchParams = Promise<{ view?: string }>;
+type SearchParams = Promise<{ view?: string; category?: string }>;
 
 export default async function Home({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth();
   const params = await searchParams;
   const view = params.view === 'my' ? 'my' : 'all';
+  const categoryFilter = params.category ? parseInt(params.category, 10) : null;
 
   const [tasksResult, categoriesResult, usersResult] = await Promise.all([
     getTasks(),
@@ -36,6 +37,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           users={users}
           currentUser={currentUser}
           view={view}
+          categoryFilter={categoryFilter}
         />
       </main>
     </div>
