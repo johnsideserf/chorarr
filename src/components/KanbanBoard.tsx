@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { DndContext, DragOverlay, DragStartEvent, DragEndEvent, closestCorners, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { TaskWithRelations, updateTask, claimTask, Category, User } from '@/app/actions/tasks';
@@ -29,6 +29,12 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskWithRelations | null>(null);
   const [activeTask, setActiveTask] = useState<TaskWithRelations | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  // Fix hydration mismatch with DnD kit
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Configure sensors to prevent accidental drags on clicks
   const sensors = useSensors(
@@ -207,7 +213,7 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
             onChange={(e) =>
               handleCategoryChange(e.target.value ? Number(e.target.value) : null)
             }
-            className="px-3 py-2 text-sm font-medium border border-zinc-300 rounded-md bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="px-3 py-2 text-sm font-medium border border-zinc-300 dark:border-zinc-600 rounded-md bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           >
             <option value="">All Categories</option>
             {categories.map((category) => (
@@ -218,23 +224,23 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
           </select>
 
           {/* View Toggle */}
-          <div className="inline-flex rounded-md border border-zinc-300 bg-white">
+          <div className="inline-flex rounded-md border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800">
             <button
               onClick={() => handleViewChange('all')}
               className={`px-4 py-2 text-sm font-medium rounded-l-md transition-colors ${
                 view === 'all'
-                  ? 'bg-zinc-900 text-white'
-                  : 'text-zinc-600 hover:bg-zinc-50'
+                  ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-700'
               }`}
             >
               All Tasks
             </button>
             <button
               onClick={() => handleViewChange('my')}
-              className={`px-4 py-2 text-sm font-medium rounded-r-md border-l border-zinc-300 transition-colors ${
+              className={`px-4 py-2 text-sm font-medium rounded-r-md border-l border-zinc-300 dark:border-zinc-600 transition-colors ${
                 view === 'my'
-                  ? 'bg-zinc-900 text-white'
-                  : 'text-zinc-600 hover:bg-zinc-50'
+                  ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-700'
               }`}
             >
               My Tasks
@@ -245,12 +251,12 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
 
       {/* Empty board state - when no tasks exist at all */}
       {tasks.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-16 px-4 bg-zinc-50 rounded-lg border-2 border-dashed border-zinc-200">
+        <div className="flex flex-col items-center justify-center py-16 px-4 bg-zinc-50 dark:bg-zinc-800 rounded-lg border-2 border-dashed border-zinc-200 dark:border-zinc-700">
           <div className="text-center max-w-md">
-            <h3 className="text-xl font-semibold text-zinc-700 mb-2">
+            <h3 className="text-xl font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
               Welcome to Chorarr!
             </h3>
-            <p className="text-zinc-500 mb-6">
+            <p className="text-zinc-500 dark:text-zinc-400 mb-6">
               Get started by creating your first task. Add chores, assign them to household members, and track progress together.
             </p>
             <button
@@ -277,12 +283,12 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
 
       {/* Empty filtered state - when filters result in no tasks */}
       {tasks.length > 0 && filteredTasks.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-12 px-4 bg-zinc-50 rounded-lg border border-zinc-200">
+        <div className="flex flex-col items-center justify-center py-12 px-4 bg-zinc-50 dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700">
           <div className="text-center max-w-md">
-            <h3 className="text-lg font-semibold text-zinc-700 mb-2">
+            <h3 className="text-lg font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
               No tasks match your filters
             </h3>
-            <p className="text-zinc-500">
+            <p className="text-zinc-500 dark:text-zinc-400">
               Try adjusting your view or category filter to see more tasks.
             </p>
           </div>
@@ -290,7 +296,7 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
       )}
 
       {/* Kanban board - only show when there are filtered tasks */}
-      {filteredTasks.length > 0 && (
+      {filteredTasks.length > 0 && mounted && (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCorners}
@@ -298,31 +304,31 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
           onDragEnd={handleDragEnd}
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          <KanbanColumn
-            title="To Do"
-            status="todo"
-            tasks={todoTasks}
-            onTaskClick={handleTaskClick}
-            currentUserName={currentUser.name}
-            onClaim={handleClaim}
-          />
-          <KanbanColumn
-            title="In Progress"
-            status="in_progress"
-            tasks={inProgressTasks}
-            onTaskClick={handleTaskClick}
-            currentUserName={currentUser.name}
-            onClaim={handleClaim}
-          />
-          <KanbanColumn
-            title="Done"
-            status="done"
-            tasks={doneTasks}
-            onTaskClick={handleTaskClick}
-            currentUserName={currentUser.name}
-            onClaim={handleClaim}
-          />
-        </div>
+            <KanbanColumn
+              title="To Do"
+              status="todo"
+              tasks={todoTasks}
+              onTaskClick={handleTaskClick}
+              currentUserName={currentUser.name}
+              onClaim={handleClaim}
+            />
+            <KanbanColumn
+              title="In Progress"
+              status="in_progress"
+              tasks={inProgressTasks}
+              onTaskClick={handleTaskClick}
+              currentUserName={currentUser.name}
+              onClaim={handleClaim}
+            />
+            <KanbanColumn
+              title="Done"
+              status="done"
+              tasks={doneTasks}
+              onTaskClick={handleTaskClick}
+              currentUserName={currentUser.name}
+              onClaim={handleClaim}
+            />
+          </div>
 
           {/* Drag overlay for visual feedback */}
           <DragOverlay>
@@ -333,6 +339,39 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
             ) : null}
           </DragOverlay>
         </DndContext>
+      )}
+
+      {/* Static columns during SSR/initial load */}
+      {filteredTasks.length > 0 && !mounted && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+          <KanbanColumn
+            title="To Do"
+            status="todo"
+            tasks={todoTasks}
+            onTaskClick={handleTaskClick}
+            currentUserName={currentUser.name}
+            onClaim={handleClaim}
+            draggable={false}
+          />
+          <KanbanColumn
+            title="In Progress"
+            status="in_progress"
+            tasks={inProgressTasks}
+            onTaskClick={handleTaskClick}
+            currentUserName={currentUser.name}
+            onClaim={handleClaim}
+            draggable={false}
+          />
+          <KanbanColumn
+            title="Done"
+            status="done"
+            tasks={doneTasks}
+            onTaskClick={handleTaskClick}
+            currentUserName={currentUser.name}
+            onClaim={handleClaim}
+            draggable={false}
+          />
+        </div>
       )}
 
       {/* Task Creation Modal */}

@@ -28,7 +28,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
       <Header />
       <main className="p-4 md:p-6">
         <KanbanBoard

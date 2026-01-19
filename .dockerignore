@@ -1,0 +1,24 @@
+# Dependencies
+node_modules
+
+# Build output
+.next
+
+# Git
+.git
+.gitignore
+
+# Local data
+data/
+
+# Environment files (we pass these via docker-compose)
+.env*
+
+# IDE
+.vscode
+.idea
+
+# Misc
+*.md
+*.log
+cookies.txt

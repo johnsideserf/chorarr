@@ -1,0 +1,21 @@
+services:
+  chorarr:
+    build: .
+    container_name: chorarr
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - AUTH_SECRET=${AUTH_SECRET:-change-me-in-production}
+      - AUTH_TRUST_HOST=true
+    volumes:
+      - chorarr-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  chorarr-data:

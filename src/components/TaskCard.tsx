@@ -59,12 +59,12 @@ export default function TaskCard({ task, onClick, currentUserName, onClaim }: Ta
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-lg border p-3 shadow-sm cursor-pointer transition-all hover:shadow-md ${
-        overdue ? 'border-red-300 bg-red-50' : 'border-zinc-200'
+      className={`bg-white dark:bg-zinc-700 rounded-lg border p-3 shadow-sm cursor-pointer transition-all hover:shadow-md ${
+        overdue ? 'border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/30' : 'border-zinc-200 dark:border-zinc-600'
       }`}
     >
       {/* Title */}
-      <h3 className="font-medium text-zinc-900 text-sm mb-2 line-clamp-2">
+      <h3 className="font-medium text-zinc-900 dark:text-zinc-100 text-sm mb-2 line-clamp-2">
         {task.title}
       </h3>
 
@@ -82,11 +82,11 @@ export default function TaskCard({ task, onClick, currentUserName, onClaim }: Ta
       </div>
 
       {/* Footer: Assignee/Claim and Due Date */}
-      <div className="flex items-center justify-between text-xs text-zinc-500">
+      <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
         {isUnassigned && onClaim ? (
           <button
             onClick={handleClaim}
-            className="px-2 py-1 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded font-medium transition-colors"
+            className="px-2 py-1 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800/50 rounded font-medium transition-colors"
           >
             Claim
           </button>
@@ -94,7 +94,7 @@ export default function TaskCard({ task, onClick, currentUserName, onClaim }: Ta
           <span>{task.assignee?.name || currentUserName || 'Unassigned'}</span>
         )}
         {task.dueDate && (
-          <span className={overdue ? 'text-red-600 font-medium' : ''}>
+          <span className={overdue ? 'text-red-600 dark:text-red-400 font-medium' : ''}>
             {formatDueDate(task.dueDate)}
           </span>
         )}

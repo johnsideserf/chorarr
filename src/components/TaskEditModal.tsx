@@ -118,13 +118,13 @@ export default function TaskEditModal({
       />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-lg shadow-xl w-full max-w-md mx-4 p-6">
-        <h2 className="text-xl font-semibold text-zinc-900 mb-4">Edit Task</h2>
+      <div className="relative bg-white dark:bg-zinc-800 rounded-lg shadow-xl w-full max-w-md mx-4 p-6">
+        <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-4">Edit Task</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Title */}
           <div>
-            <label htmlFor="edit-title" className="block text-sm font-medium text-zinc-700 mb-1">
+            <label htmlFor="edit-title" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               Title <span className="text-red-500">*</span>
             </label>
             <input
@@ -132,7 +132,7 @@ export default function TaskEditModal({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2 border border-zinc-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="Enter task title"
               autoFocus
             />
@@ -140,14 +140,14 @@ export default function TaskEditModal({
 
           {/* Description */}
           <div>
-            <label htmlFor="edit-description" className="block text-sm font-medium text-zinc-700 mb-1">
+            <label htmlFor="edit-description" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               Description
             </label>
             <textarea
               id="edit-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 border border-zinc-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
               placeholder="Enter task description (optional)"
               rows={3}
             />
@@ -155,7 +155,7 @@ export default function TaskEditModal({
 
           {/* Due Date */}
           <div>
-            <label htmlFor="edit-dueDate" className="block text-sm font-medium text-zinc-700 mb-1">
+            <label htmlFor="edit-dueDate" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               Due Date
             </label>
             <input
@@ -163,20 +163,20 @@ export default function TaskEditModal({
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full px-3 py-2 border border-zinc-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
 
           {/* Category */}
           <div>
-            <label htmlFor="edit-category" className="block text-sm font-medium text-zinc-700 mb-1">
+            <label htmlFor="edit-category" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               Category <span className="text-red-500">*</span>
             </label>
             <select
               id="edit-category"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : '')}
-              className="w-full px-3 py-2 border border-zinc-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="">Select a category</option>
               {categories.map((cat) => (
@@ -189,14 +189,14 @@ export default function TaskEditModal({
 
           {/* Assignee */}
           <div>
-            <label htmlFor="edit-assignee" className="block text-sm font-medium text-zinc-700 mb-1">
+            <label htmlFor="edit-assignee" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               Assignee
             </label>
             <select
               id="edit-assignee"
               value={assignedToId}
               onChange={(e) => setAssignedToId(e.target.value ? Number(e.target.value) : '')}
-              className="w-full px-3 py-2 border border-zinc-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="">Unassigned</option>
               {users.map((user) => (
@@ -209,13 +209,13 @@ export default function TaskEditModal({
 
           {/* Error message */}
           {error && (
-            <p className="text-red-500 text-sm">{error}</p>
+            <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>
           )}
 
           {/* Delete Confirmation */}
           {showDeleteConfirm && (
-            <div className="bg-red-50 border border-red-200 rounded-md p-3">
-              <p className="text-sm text-red-800 mb-2">
+            <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-md p-3">
+              <p className="text-sm text-red-800 dark:text-red-300 mb-2">
                 Are you sure you want to delete this task? This action cannot be undone.
               </p>
               <div className="flex gap-2">
@@ -230,7 +230,7 @@ export default function TaskEditModal({
                 <button
                   type="button"
                   onClick={() => setShowDeleteConfirm(false)}
-                  className="px-3 py-1.5 text-zinc-700 bg-zinc-100 hover:bg-zinc-200 rounded-md transition-colors text-sm"
+                  className="px-3 py-1.5 text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 rounded-md transition-colors text-sm"
                   disabled={isDeleting}
                 >
                   Cancel
@@ -245,7 +245,7 @@ export default function TaskEditModal({
             <button
               type="button"
               onClick={() => setShowDeleteConfirm(true)}
-              className="px-4 py-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
+              className="px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-md transition-colors"
               disabled={isSubmitting || isDeleting || showDeleteConfirm}
             >
               Delete
@@ -256,7 +256,7 @@ export default function TaskEditModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-zinc-700 bg-zinc-100 hover:bg-zinc-200 rounded-md transition-colors"
+                className="px-4 py-2 text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 rounded-md transition-colors"
                 disabled={isSubmitting || isDeleting}
               >
                 Cancel
