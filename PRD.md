@@ -32,10 +32,10 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a developer, I need a users table to store account information.
 
 **Acceptance Criteria:**
-- [ ] Users table with fields: id, name, email, passwordHash, createdAt
-- [ ] Email is unique
-- [ ] Migration runs successfully
-- [ ] Typecheck passes
+- [x] Users table with fields: id, name, email, passwordHash, createdAt
+- [x] Email is unique
+- [x] Migration runs successfully
+- [x] Typecheck passes
 
 ---
 
