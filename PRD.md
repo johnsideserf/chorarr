@@ -144,11 +144,11 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want to see task details at a glance on a card.
 
 **Acceptance Criteria:**
-- [ ] TaskCard component displays: title, category badge (with color), assignee name (or "Unassigned"), due date (if set)
-- [ ] Visual indicator if task is overdue (past due date and not done)
-- [ ] Clicking card opens edit modal (modal built in later story)
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] TaskCard component displays: title, category badge (with color), assignee name (or "Unassigned"), due date (if set)
+- [x] Visual indicator if task is overdue (past due date and not done)
+- [x] Clicking card opens edit modal (modal built in later story)
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
