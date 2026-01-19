@@ -400,3 +400,80 @@ export async function getUnassignedTasks(): Promise<TaskListResult> {
     return { success: false, error: 'Failed to fetch tasks' };
   }
 }
+
+// Types for categories and users
+export type Category = {
+  id: number;
+  name: string;
+  color: string;
+  icon: string | null;
+};
+
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+};
+
+export type CategoriesResult = {
+  success: boolean;
+  error?: string;
+  categories?: Category[];
+};
+
+export type UsersResult = {
+  success: boolean;
+  error?: string;
+  users?: User[];
+};
+
+// Get all categories
+export async function getCategories(): Promise<CategoriesResult> {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return { success: false, error: 'Unauthorized' };
+  }
+
+  try {
+    const results = db
+      .select({
+        id: categories.id,
+        name: categories.name,
+        color: categories.color,
+        icon: categories.icon,
+      })
+      .from(categories)
+      .orderBy(asc(categories.name))
+      .all();
+
+    return { success: true, categories: results };
+  } catch (error) {
+    console.error('Get categories error:', error);
+    return { success: false, error: 'Failed to fetch categories' };
+  }
+}
+
+// Get all users (for assignee dropdown)
+export async function getUsers(): Promise<UsersResult> {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return { success: false, error: 'Unauthorized' };
+  }
+
+  try {
+    const results = db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+      })
+      .from(users)
+      .orderBy(asc(users.name))
+      .all();
+
+    return { success: true, users: results };
+  } catch (error) {
+    console.error('Get users error:', error);
+    return { success: false, error: 'Failed to fetch users' };
+  }
+}

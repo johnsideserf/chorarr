@@ -1,21 +1,27 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { DndContext, DragOverlay, DragStartEvent, DragEndEvent, closestCorners, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { TaskWithRelations, updateTask } from '@/app/actions/tasks';
+import { TaskWithRelations, updateTask, Category, User } from '@/app/actions/tasks';
 import KanbanColumn from './KanbanColumn';
 import TaskCard from './TaskCard';
+import TaskModal from './TaskModal';
 
 type KanbanBoardProps = {
   tasks: TaskWithRelations[];
+  categories: Category[];
+  users: User[];
   onTaskClick?: (task: TaskWithRelations) => void;
 };
 
 type TaskStatus = 'todo' | 'in_progress' | 'done';
 
-export default function KanbanBoard({ tasks: initialTasks, onTaskClick }: KanbanBoardProps) {
+export default function KanbanBoard({ tasks: initialTasks, categories, users, onTaskClick }: KanbanBoardProps) {
+  const router = useRouter();
   // Local state for optimistic updates
   const [tasks, setTasks] = useState<TaskWithRelations[]>(initialTasks);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTask, setActiveTask] = useState<TaskWithRelations | null>(null);
 
   // Configure sensors to prevent accidental drags on clicks
@@ -74,42 +80,80 @@ export default function KanbanBoard({ tasks: initialTasks, onTaskClick }: Kanban
     }
   };
 
+  const handleTaskCreated = () => {
+    // Refresh the page to get the new task from the server
+    router.refresh();
+  };
+
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCorners}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-    >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-        <KanbanColumn
-          title="To Do"
-          status="todo"
-          tasks={todoTasks}
-          onTaskClick={onTaskClick}
-        />
-        <KanbanColumn
-          title="In Progress"
-          status="in_progress"
-          tasks={inProgressTasks}
-          onTaskClick={onTaskClick}
-        />
-        <KanbanColumn
-          title="Done"
-          status="done"
-          tasks={doneTasks}
-          onTaskClick={onTaskClick}
-        />
+    <>
+      {/* Add Task Button */}
+      <div className="mb-4">
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fillRule="evenodd"
+              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+              clipRule="evenodd"
+            />
+          </svg>
+          Add Task
+        </button>
       </div>
 
-      {/* Drag overlay for visual feedback */}
-      <DragOverlay>
-        {activeTask ? (
-          <div className="opacity-90 transform rotate-3">
-            <TaskCard task={activeTask} />
-          </div>
-        ) : null}
-      </DragOverlay>
-    </DndContext>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+          <KanbanColumn
+            title="To Do"
+            status="todo"
+            tasks={todoTasks}
+            onTaskClick={onTaskClick}
+          />
+          <KanbanColumn
+            title="In Progress"
+            status="in_progress"
+            tasks={inProgressTasks}
+            onTaskClick={onTaskClick}
+          />
+          <KanbanColumn
+            title="Done"
+            status="done"
+            tasks={doneTasks}
+            onTaskClick={onTaskClick}
+          />
+        </div>
+
+        {/* Drag overlay for visual feedback */}
+        <DragOverlay>
+          {activeTask ? (
+            <div className="opacity-90 transform rotate-3">
+              <TaskCard task={activeTask} />
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+
+      {/* Task Creation Modal */}
+      <TaskModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onTaskCreated={handleTaskCreated}
+        categories={categories}
+        users={users}
+      />
+    </>
   );
 }

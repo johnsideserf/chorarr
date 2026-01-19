@@ -181,12 +181,12 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want to create new chores from the board.
 
 **Acceptance Criteria:**
-- [ ] "Add Task" button visible on board
-- [ ] Clicking opens modal with form: title (required), description, due date picker, category dropdown, assignee dropdown (includes "Unassigned" option)
-- [ ] Submit creates task and closes modal
-- [ ] New task appears in "To Do" column
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] "Add Task" button visible on board
+- [x] Clicking opens modal with form: title (required), description, due date picker, category dropdown, assignee dropdown (includes "Unassigned" option)
+- [x] Submit creates task and closes modal
+- [x] New task appears in "To Do" column
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
