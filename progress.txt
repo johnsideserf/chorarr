@@ -378,3 +378,22 @@
   - Some tasks may have been completed as part of earlier work (US-008 created Header.tsx)
   - Always verify existing code against acceptance criteria before implementing
 ---
+
+## Iteration 20 - US-020: Style polish and empty states
+- What was implemented:
+  - Empty column messages in KanbanColumn: each column shows friendly message when empty
+  - "To Do": "No tasks to do!" / "Add a task or drag one here"
+  - "In Progress": "Nothing in progress" / "Drag a task here to start working"
+  - "Done": "No completed tasks" / "Finished tasks will appear here"
+  - Empty board welcome message: shows when no tasks exist at all with "Welcome to Chorarr!" and prominent "Create Your First Task" button
+  - Empty filtered state: shows when filters (My Tasks / category) result in no tasks with helpful message
+  - Consistent typography using zinc color palette and proper font weights
+- Files changed:
+  - src/components/KanbanColumn.tsx - Added emptyMessages config and conditional empty state rendering
+  - src/components/KanbanBoard.tsx - Added empty board and empty filtered state conditionals
+  - PRD.md - Marked US-020 as complete
+- Learnings for future iterations:
+  - Three empty states to consider: completely empty board, empty due to filters, empty individual columns
+  - Conditional rendering with && wraps DndContext when there are tasks to show
+  - Empty state styling: dashed border for "getting started" state, solid border for "no results" state
+---

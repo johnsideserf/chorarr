@@ -260,11 +260,11 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want a polished UI with helpful empty states.
 
 **Acceptance Criteria:**
-- [ ] Empty column shows friendly message (e.g., "No tasks to do!")
-- [ ] Empty board (no tasks at all) shows getting started message
-- [ ] Consistent spacing and typography throughout
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Empty column shows friendly message (e.g., "No tasks to do!")
+- [x] Empty board (no tasks at all) shows getting started message
+- [x] Consistent spacing and typography throughout
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ## Non-Goals
 

@@ -243,13 +243,61 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
         </div>
       </div>
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+      {/* Empty board state - when no tasks exist at all */}
+      {tasks.length === 0 && (
+        <div className="flex flex-col items-center justify-center py-16 px-4 bg-zinc-50 rounded-lg border-2 border-dashed border-zinc-200">
+          <div className="text-center max-w-md">
+            <h3 className="text-xl font-semibold text-zinc-700 mb-2">
+              Welcome to Chorarr!
+            </h3>
+            <p className="text-zinc-500 mb-6">
+              Get started by creating your first task. Add chores, assign them to household members, and track progress together.
+            </p>
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              Create Your First Task
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Empty filtered state - when filters result in no tasks */}
+      {tasks.length > 0 && filteredTasks.length === 0 && (
+        <div className="flex flex-col items-center justify-center py-12 px-4 bg-zinc-50 rounded-lg border border-zinc-200">
+          <div className="text-center max-w-md">
+            <h3 className="text-lg font-semibold text-zinc-700 mb-2">
+              No tasks match your filters
+            </h3>
+            <p className="text-zinc-500">
+              Try adjusting your view or category filter to see more tasks.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Kanban board - only show when there are filtered tasks */}
+      {filteredTasks.length > 0 && (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
           <KanbanColumn
             title="To Do"
             status="todo"
@@ -276,15 +324,16 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
           />
         </div>
 
-        {/* Drag overlay for visual feedback */}
-        <DragOverlay>
-          {activeTask ? (
-            <div className="opacity-90 transform rotate-3">
-              <TaskCard task={activeTask} />
-            </div>
-          ) : null}
-        </DragOverlay>
-      </DndContext>
+          {/* Drag overlay for visual feedback */}
+          <DragOverlay>
+            {activeTask ? (
+              <div className="opacity-90 transform rotate-3">
+                <TaskCard task={activeTask} />
+              </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
+      )}
 
       {/* Task Creation Modal */}
       <TaskModal

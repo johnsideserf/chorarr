@@ -20,6 +20,13 @@ const statusColors: Record<string, { bg: string; text: string; border: string }>
   done: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300' },
 };
 
+// Empty state messages for each column
+const emptyMessages: Record<string, { title: string; subtitle: string }> = {
+  todo: { title: 'No tasks to do!', subtitle: 'Add a task or drag one here' },
+  in_progress: { title: 'Nothing in progress', subtitle: 'Drag a task here to start working' },
+  done: { title: 'No completed tasks', subtitle: 'Finished tasks will appear here' },
+};
+
 export default function KanbanColumn({ title, status, tasks, onTaskClick, currentUserName, onClaim }: KanbanColumnProps) {
   const colors = statusColors[status] || statusColors.todo;
 
@@ -46,15 +53,22 @@ export default function KanbanColumn({ title, status, tasks, onTaskClick, curren
           isOver ? 'bg-zinc-200' : ''
         }`}
       >
-        {tasks.map((task) => (
-          <DraggableTaskCard
-            key={task.id}
-            task={task}
-            onClick={() => onTaskClick?.(task)}
-            currentUserName={currentUserName}
-            onClaim={onClaim}
-          />
-        ))}
+        {tasks.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-32 text-center">
+            <p className="text-zinc-500 font-medium">{emptyMessages[status]?.title}</p>
+            <p className="text-zinc-400 text-sm mt-1">{emptyMessages[status]?.subtitle}</p>
+          </div>
+        ) : (
+          tasks.map((task) => (
+            <DraggableTaskCard
+              key={task.id}
+              task={task}
+              onClick={() => onTaskClick?.(task)}
+              currentUserName={currentUserName}
+              onClaim={onClaim}
+            />
+          ))
+        )}
       </div>
     </div>
   );
