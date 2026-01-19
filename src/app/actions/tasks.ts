@@ -1,9 +1,9 @@
 'use server';
 
 import { db } from '@/db';
-import { tasks } from '@/db/schema';
+import { tasks, users, categories } from '@/db/schema';
 import { auth } from '@/auth';
-import { eq, sql } from 'drizzle-orm';
+import { eq, sql, isNull, asc, desc } from 'drizzle-orm';
 
 export type TaskResult = {
   success: boolean;
@@ -162,5 +162,241 @@ export async function deleteTask(taskId: number): Promise<TaskResult> {
   } catch (error) {
     console.error('Delete task error:', error);
     return { success: false, error: 'Failed to delete task' };
+  }
+}
+
+// Task with relations type
+export type TaskWithRelations = {
+  id: number;
+  title: string;
+  description: string | null;
+  status: 'todo' | 'in_progress' | 'done';
+  dueDate: string | null;
+  categoryId: number;
+  assignedToId: number | null;
+  createdById: number;
+  createdAt: string;
+  updatedAt: string;
+  category: {
+    id: number;
+    name: string;
+    color: string;
+    icon: string | null;
+  };
+  assignee: {
+    id: number;
+    name: string;
+    email: string;
+  } | null;
+  createdBy: {
+    id: number;
+    name: string;
+    email: string;
+  };
+};
+
+export type TaskListResult = {
+  success: boolean;
+  error?: string;
+  tasks?: TaskWithRelations[];
+};
+
+// Helper function to transform raw query results to TaskWithRelations
+function transformTaskResults(rows: {
+  tasks: typeof tasks.$inferSelect;
+  categories: typeof categories.$inferSelect;
+  assignee: typeof users.$inferSelect | null;
+  createdBy: typeof users.$inferSelect;
+}[]): TaskWithRelations[] {
+  return rows.map(row => ({
+    id: row.tasks.id,
+    title: row.tasks.title,
+    description: row.tasks.description,
+    status: row.tasks.status as 'todo' | 'in_progress' | 'done',
+    dueDate: row.tasks.dueDate,
+    categoryId: row.tasks.categoryId,
+    assignedToId: row.tasks.assignedToId,
+    createdById: row.tasks.createdById,
+    createdAt: row.tasks.createdAt,
+    updatedAt: row.tasks.updatedAt,
+    category: {
+      id: row.categories.id,
+      name: row.categories.name,
+      color: row.categories.color,
+      icon: row.categories.icon,
+    },
+    assignee: row.assignee ? {
+      id: row.assignee.id,
+      name: row.assignee.name,
+      email: row.assignee.email,
+    } : null,
+    createdBy: {
+      id: row.createdBy.id,
+      name: row.createdBy.name,
+      email: row.createdBy.email,
+    },
+  }));
+}
+
+// Get all tasks with category and assignee info
+// Sorted by dueDate (nulls last), then createdAt
+export async function getTasks(): Promise<TaskListResult> {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return { success: false, error: 'Unauthorized' };
+  }
+
+  try {
+    // Alias for assignee user to distinguish from createdBy user
+    const assignee = db
+      .select()
+      .from(users)
+      .as('assignee');
+
+    const createdBy = db
+      .select()
+      .from(users)
+      .as('createdBy');
+
+    const results = db
+      .select({
+        tasks: tasks,
+        categories: categories,
+        assignee: {
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          passwordHash: users.passwordHash,
+          createdAt: users.createdAt,
+        },
+        createdBy: {
+          id: sql<number>`createdByUser.id`.as('createdById'),
+          name: sql<string>`createdByUser.name`.as('createdByName'),
+          email: sql<string>`createdByUser.email`.as('createdByEmail'),
+          passwordHash: sql<string>`createdByUser.password_hash`.as('createdByPasswordHash'),
+          createdAt: sql<string>`createdByUser.created_at`.as('createdByCreatedAt'),
+        },
+      })
+      .from(tasks)
+      .innerJoin(categories, eq(tasks.categoryId, categories.id))
+      .leftJoin(users, eq(tasks.assignedToId, users.id))
+      .innerJoin(
+        sql`users as createdByUser`,
+        sql`${tasks.createdById} = createdByUser.id`
+      )
+      .orderBy(
+        sql`CASE WHEN ${tasks.dueDate} IS NULL THEN 1 ELSE 0 END`,
+        asc(tasks.dueDate),
+        asc(tasks.createdAt)
+      )
+      .all();
+
+    const transformedTasks = transformTaskResults(results);
+    return { success: true, tasks: transformedTasks };
+  } catch (error) {
+    console.error('Get tasks error:', error);
+    return { success: false, error: 'Failed to fetch tasks' };
+  }
+}
+
+// Get tasks assigned to current user
+// Sorted by dueDate (nulls last), then createdAt
+export async function getMyTasks(): Promise<TaskListResult> {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return { success: false, error: 'Unauthorized' };
+  }
+
+  try {
+    const results = db
+      .select({
+        tasks: tasks,
+        categories: categories,
+        assignee: {
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          passwordHash: users.passwordHash,
+          createdAt: users.createdAt,
+        },
+        createdBy: {
+          id: sql<number>`createdByUser.id`.as('createdById'),
+          name: sql<string>`createdByUser.name`.as('createdByName'),
+          email: sql<string>`createdByUser.email`.as('createdByEmail'),
+          passwordHash: sql<string>`createdByUser.password_hash`.as('createdByPasswordHash'),
+          createdAt: sql<string>`createdByUser.created_at`.as('createdByCreatedAt'),
+        },
+      })
+      .from(tasks)
+      .innerJoin(categories, eq(tasks.categoryId, categories.id))
+      .leftJoin(users, eq(tasks.assignedToId, users.id))
+      .innerJoin(
+        sql`users as createdByUser`,
+        sql`${tasks.createdById} = createdByUser.id`
+      )
+      .where(eq(tasks.assignedToId, userId))
+      .orderBy(
+        sql`CASE WHEN ${tasks.dueDate} IS NULL THEN 1 ELSE 0 END`,
+        asc(tasks.dueDate),
+        asc(tasks.createdAt)
+      )
+      .all();
+
+    const transformedTasks = transformTaskResults(results);
+    return { success: true, tasks: transformedTasks };
+  } catch (error) {
+    console.error('Get my tasks error:', error);
+    return { success: false, error: 'Failed to fetch tasks' };
+  }
+}
+
+// Get unassigned tasks
+// Sorted by dueDate (nulls last), then createdAt
+export async function getUnassignedTasks(): Promise<TaskListResult> {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return { success: false, error: 'Unauthorized' };
+  }
+
+  try {
+    const results = db
+      .select({
+        tasks: tasks,
+        categories: categories,
+        assignee: {
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          passwordHash: users.passwordHash,
+          createdAt: users.createdAt,
+        },
+        createdBy: {
+          id: sql<number>`createdByUser.id`.as('createdById'),
+          name: sql<string>`createdByUser.name`.as('createdByName'),
+          email: sql<string>`createdByUser.email`.as('createdByEmail'),
+          passwordHash: sql<string>`createdByUser.password_hash`.as('createdByPasswordHash'),
+          createdAt: sql<string>`createdByUser.created_at`.as('createdByCreatedAt'),
+        },
+      })
+      .from(tasks)
+      .innerJoin(categories, eq(tasks.categoryId, categories.id))
+      .leftJoin(users, eq(tasks.assignedToId, users.id))
+      .innerJoin(
+        sql`users as createdByUser`,
+        sql`${tasks.createdById} = createdByUser.id`
+      )
+      .where(isNull(tasks.assignedToId))
+      .orderBy(
+        sql`CASE WHEN ${tasks.dueDate} IS NULL THEN 1 ELSE 0 END`,
+        asc(tasks.dueDate),
+        asc(tasks.createdAt)
+      )
+      .all();
+
+    const transformedTasks = transformTaskResults(results);
+    return { success: true, tasks: transformedTasks };
+  } catch (error) {
+    console.error('Get unassigned tasks error:', error);
+    return { success: false, error: 'Failed to fetch tasks' };
   }
 }

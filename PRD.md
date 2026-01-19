@@ -132,11 +132,11 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a developer, I need server actions to fetch tasks with filtering.
 
 **Acceptance Criteria:**
-- [ ] `getTasks` action: returns all tasks with category and assignee info
-- [ ] `getMyTasks` action: returns tasks assigned to current user
-- [ ] `getUnassignedTasks` action: returns tasks with no assignee
-- [ ] Actions return tasks sorted by dueDate (nulls last), then createdAt
-- [ ] Typecheck passes
+- [x] `getTasks` action: returns all tasks with category and assignee info
+- [x] `getMyTasks` action: returns tasks assigned to current user
+- [x] `getUnassignedTasks` action: returns tasks with no assignee
+- [x] Actions return tasks sorted by dueDate (nulls last), then createdAt
+- [x] Typecheck passes
 
 ---
 
