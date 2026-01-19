@@ -220,12 +220,12 @@ Chorarr is a self-hosted web application for managing household chores between t
 **Description:** As a user, I want to filter the board to show only my assigned tasks.
 
 **Acceptance Criteria:**
-- [ ] Toggle/tabs in header: "All Tasks" | "My Tasks"
-- [ ] "My Tasks" shows only tasks assigned to current user
-- [ ] "All Tasks" shows all tasks (default view)
-- [ ] Toggle state persists in URL query param
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Toggle/tabs in header: "All Tasks" | "My Tasks"
+- [x] "My Tasks" shows only tasks assigned to current user
+- [x] "All Tasks" shows all tasks (default view)
+- [x] Toggle state persists in URL query param
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 

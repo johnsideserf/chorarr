@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { DndContext, DragOverlay, DragStartEvent, DragEndEvent, closestCorners, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { TaskWithRelations, updateTask, claimTask, Category, User } from '@/app/actions/tasks';
 import KanbanColumn from './KanbanColumn';
@@ -14,12 +14,14 @@ type KanbanBoardProps = {
   categories: Category[];
   users: User[];
   currentUser: { id: number; name: string };
+  view: 'all' | 'my';
 };
 
 type TaskStatus = 'todo' | 'in_progress' | 'done';
 
-export default function KanbanBoard({ tasks: initialTasks, categories, users, currentUser }: KanbanBoardProps) {
+export default function KanbanBoard({ tasks: initialTasks, categories, users, currentUser, view }: KanbanBoardProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   // Local state for optimistic updates
   const [tasks, setTasks] = useState<TaskWithRelations[]>(initialTasks);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -36,10 +38,30 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
     })
   );
 
-  // Group tasks by status
-  const todoTasks = tasks.filter((task) => task.status === 'todo');
-  const inProgressTasks = tasks.filter((task) => task.status === 'in_progress');
-  const doneTasks = tasks.filter((task) => task.status === 'done');
+  // Filter tasks based on view
+  const filteredTasks = useMemo(() => {
+    if (view === 'my') {
+      return tasks.filter((task) => task.assignedToId === currentUser.id);
+    }
+    return tasks;
+  }, [tasks, view, currentUser.id]);
+
+  // Group filtered tasks by status
+  const todoTasks = filteredTasks.filter((task) => task.status === 'todo');
+  const inProgressTasks = filteredTasks.filter((task) => task.status === 'in_progress');
+  const doneTasks = filteredTasks.filter((task) => task.status === 'done');
+
+  // Handle view toggle
+  const handleViewChange = (newView: 'all' | 'my') => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (newView === 'all') {
+      params.delete('view');
+    } else {
+      params.set('view', newView);
+    }
+    const queryString = params.toString();
+    router.push(queryString ? `/?${queryString}` : '/');
+  };
 
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
@@ -135,8 +157,8 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
 
   return (
     <>
-      {/* Add Task Button */}
-      <div className="mb-4">
+      {/* Board Header with Add Task Button and View Toggle */}
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <button
           onClick={() => setIsModalOpen(true)}
           className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
@@ -155,6 +177,30 @@ export default function KanbanBoard({ tasks: initialTasks, categories, users, cu
           </svg>
           Add Task
         </button>
+
+        {/* View Toggle */}
+        <div className="inline-flex rounded-md border border-zinc-300 bg-white">
+          <button
+            onClick={() => handleViewChange('all')}
+            className={`px-4 py-2 text-sm font-medium rounded-l-md transition-colors ${
+              view === 'all'
+                ? 'bg-zinc-900 text-white'
+                : 'text-zinc-600 hover:bg-zinc-50'
+            }`}
+          >
+            All Tasks
+          </button>
+          <button
+            onClick={() => handleViewChange('my')}
+            className={`px-4 py-2 text-sm font-medium rounded-r-md border-l border-zinc-300 transition-colors ${
+              view === 'my'
+                ? 'bg-zinc-900 text-white'
+                : 'text-zinc-600 hover:bg-zinc-50'
+            }`}
+          >
+            My Tasks
+          </button>
+        </div>
       </div>
 
       <DndContext
