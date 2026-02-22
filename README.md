@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Chorarr
 
-## Getting Started
+A self-hosted household chore manager with a Kanban board interface. Assign, track, and drag-and-drop chores between statuses. Built for two-person households.
 
-First, run the development server:
+## Features
+
+- **Kanban board** — drag and drop chores between To Do, In Progress, and Done
+- **Multi-user** — register accounts, assign chores to each other
+- **Categories** — organize by room (Kitchen, Bathroom, etc.) with color-coded labels
+- **Claim system** — grab unassigned chores from the board
+- **Filtering** — filter by category or toggle "My Tasks" view
+- **Dark mode** — system-aware with manual toggle
+- **Docker ready** — single container with SQLite, no external database needed
+
+## Tech Stack
+
+- **Next.js 16** (App Router, Server Actions)
+- **React 19** with TypeScript
+- **SQLite** via better-sqlite3
+- **Drizzle ORM** for schema and migrations
+- **NextAuth.js** for authentication
+- **Tailwind CSS v4**
+- **@dnd-kit** for drag and drop
+
+## Quick Start
+
+### Docker (recommended)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/johnsideserf/chorarr.git
+cd chorarr
+docker compose up -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000), register an account, and start adding chores.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Set `AUTH_SECRET` in your environment for production:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+AUTH_SECRET=your-secret-here docker compose up -d
+```
 
-## Learn More
+### Local Development
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+git clone https://github.com/johnsideserf/chorarr.git
+cd chorarr
+npm install
+npm run db:push        # Create database schema
+npm run db:seed        # Seed default categories
+npm run dev            # Start dev server at localhost:3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Environment Variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `AUTH_SECRET` | Yes (production) | `change-me-in-production` | Secret for signing auth tokens |
+| `AUTH_TRUST_HOST` | No | `true` in Docker | Trust the host header for auth callbacks |
 
-## Deploy on Vercel
+## Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Production build |
+| `npm run start` | Start production server |
+| `npm run db:push` | Push schema to database |
+| `npm run db:seed` | Seed default categories |
+| `npm run db:studio` | Open Drizzle Studio (database browser) |
+| `npm run db:generate` | Generate migration files |
+| `npm run db:migrate` | Run migrations |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+MIT
